@@ -24,6 +24,7 @@ and [`Blocksnote`](https://github.com/BlocksHub/Blocksnote)).
 | QR code login | the QR code PRONOTE generates for the mobile app, plus its 4-digit PIN: works with every ENT |
 | Token login | reconnect later with the token returned by a QR/token login, no password needed |
 | Geolocation | the PRONOTE instances around a latitude/longitude |
+| Homework | homework due in a date range, as plain text, and marking it done |
 | Timetable | lessons and detentions, by school week or date range, grouped by day |
 | Low-level access | `session.post(function, data)` for any other PRONOTE function |
 
@@ -132,6 +133,7 @@ UpNote/
 │   ├── ent/             ENT / CAS helpers (EntProvider contract, generic CAS form login)
 │   ├── mobile.py        QR code and token logins (mobile app protocol)
 │   ├── geolocation.py   instances near a position
+│   ├── homework.py      PageCahierDeTexte, SaisieTAFFaitEleve
 │   ├── user.py          the logged-in user and their resource
 │   └── timetable.py     PageEmploiDuTemps
 ├── tests/               offline tests, one file per module

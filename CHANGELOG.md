@@ -2,6 +2,22 @@
 
 All notable changes to UpNote. Newest first.
 
+## [0.5.0]
+
+- **Added** homework (`get_homework(session, start, end)`, `PageCahierDeTexte`,
+  onglet 88): week numbers from `General.PremierLundi`
+  (`1 + days // 7`, clamped to week 1), `ListeTravauxAFaire` parsed into
+  `Homework` (subject, colour, due and given dates, done flag, difficulty,
+  duration, attachments) and filtered on the due date. Descriptions come as
+  HTML: `description` is plain text, `description_html` keeps the original.
+- **Added** `set_homework_done(session, id, done)` (`SaisieTAFFaitEleve`,
+  onglet 88, `{"listeTAF": [{"N", "TAFFait", "E": 2}]}`).
+- **Added** `attachment_file_url(session, attachment)`: links as-is, files
+  through `FichiersExternes/<AES({"N", "Actif": true})>/<name>?Session=…`.
+- **Not verified live**: request and response shapes follow Pawnote-LTS and
+  pronotepy (Blocksnote uses onglet 7 for marking done); covered by offline
+  tests only.
+
 ## [0.4.0]
 
 - **Added** QR code login (`login_qrcode(qr, pin, device_uuid)`): decrypts the

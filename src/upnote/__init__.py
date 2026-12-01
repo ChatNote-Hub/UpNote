@@ -20,6 +20,7 @@ from .client import CAS, Instance, login, login_ent
 from .constants import NOTSpace
 from .ent import EntLoginError, EntProvider, cas_provider
 from .geolocation import GeoInstance, find_instances
+from .homework import Homework, HomeworkAttachment, attachment_file_url, get_homework, set_homework_done
 from .mobile import (
     MobileToken,
     QrCodeError,
@@ -35,7 +36,7 @@ from .session import PronoteSession, Workspace
 from .timetable import Detention, Lesson, TimeSlot, TimetableDay, get_timetable, group_by_day
 from .user import Resource, User, get_user
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 __all__ = [
     "CAS",
@@ -43,6 +44,8 @@ __all__ = [
     "EntLoginError",
     "EntProvider",
     "GeoInstance",
+    "Homework",
+    "HomeworkAttachment",
     "Instance",
     "Lesson",
     "MobileToken",
@@ -57,10 +60,12 @@ __all__ = [
     "User",
     "Workspace",
     "__version__",
+    "attachment_file_url",
     "cas_provider",
     "decode_qrcode",
     "find_instances",
     "generate_qrcode",
+    "get_homework",
     "get_timetable",
     "get_user",
     "group_by_day",
@@ -69,4 +74,5 @@ __all__ = [
     "login_qrcode",
     "login_token",
     "new_device_uuid",
+    "set_homework_done",
 ]
