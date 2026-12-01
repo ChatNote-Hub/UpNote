@@ -156,6 +156,89 @@ def test_file_attachment_url():
     assert crypto.md5(b"") == session.aes.key
 
 
+class _FakeResponse:
+    def __init__(self, status=200, content_type="application/pdf", chunks=(b"%PDF-1.4 ", b"demo"), length=None):
+        self.status_code = status
+        self.headers = {"Content-Type": content_type}
+        if length is not None:
+            self.headers["Content-Length"] = str(length)
+        self._chunks = chunks
+        self.closed = False
+
+    def iter_content(self, chunk_size):
+        yield from self._chunks
+
+    def close(self):
+        self.closed = True
+
+
+@contextmanager
+def _patched_get(response, captured):
+    original = requests.Session.get
+
+    def fake_get(self, url, **kwargs):
+        captured["url"] = url
+        captured["kwargs"] = kwargs
+        return response
+
+    requests.Session.get = fake_get
+    try:
+        yield
+    finally:
+        requests.Session.get = original
+
+
+FILE = homework.HomeworkAttachment(id="10", name="fiche.pdf", kind="file")
+
+
+def test_fetch_attachment_downloads_the_file():
+    captured = {}
+    response = _FakeResponse()
+    with _patched_get(response, captured):
+        content = homework.fetch_attachment(_session(), FILE)
+    assert content == homework.AttachmentContent(name="fiche.pdf", content_type="application/pdf", data=b"%PDF-1.4 demo")
+    assert "/FichiersExternes/" in captured["url"]
+    assert captured["kwargs"]["stream"] is True
+    assert response.closed
+
+
+def test_fetch_attachment_rejects_html_pages():
+    with _patched_get(_FakeResponse(content_type="text/html; charset=utf-8"), {}):
+        try:
+            homework.fetch_attachment(_session(), FILE)
+        except PronoteError as exc:
+            assert "expired" in str(exc)
+            return
+    raise AssertionError("expected PronoteError")
+
+
+def test_fetch_attachment_enforces_the_size_limit():
+    for response in (_FakeResponse(length=1000), _FakeResponse(chunks=(b"x" * 600, b"x" * 600))):
+        with _patched_get(response, {}):
+            try:
+                homework.fetch_attachment(_session(), FILE, max_bytes=1000)
+            except homework.AttachmentTooLarge:
+                assert response.closed
+                continue
+        raise AssertionError("expected AttachmentTooLarge")
+
+
+def test_fetch_attachment_http_errors_and_links():
+    with _patched_get(_FakeResponse(status=404), {}):
+        try:
+            homework.fetch_attachment(_session(), FILE)
+        except PronoteError:
+            pass
+        else:
+            raise AssertionError("expected PronoteError")
+    link = homework.HomeworkAttachment(id="9", name="Cours", kind="link", url="https://example.org")
+    try:
+        homework.fetch_attachment(_session(), link)
+    except ValueError:
+        return
+    raise AssertionError("expected ValueError")
+
+
 if __name__ == "__main__":
     for name, test in list(globals().items()):
         if name.startswith("test_") and callable(test):

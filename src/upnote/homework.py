@@ -168,3 +168,41 @@ def attachment_file_url(session: PronoteSession, attachment: HomeworkAttachment)
     token = session.aes.encrypt_hex(entity)
     name = quote(attachment.name, safe="~()*!.'")
     return f"{session.source}/FichiersExternes/{token}/{name}?Session={session.session_id}"
+
+
+@dataclass(frozen=True)
+class AttachmentContent:
+    name: str
+    content_type: str
+    data: bytes
+
+
+class AttachmentTooLarge(PronoteError):
+    pass
+
+
+def fetch_attachment(
+    session: PronoteSession, attachment: HomeworkAttachment, *, max_bytes: int = 25 * 1024 * 1024, timeout: float = 30.0
+) -> AttachmentContent:
+    if attachment.kind != "file":
+        raise ValueError("Only file attachments can be downloaded; links point elsewhere.")
+    response = session.http.get(attachment_file_url(session, attachment), stream=True, timeout=timeout)
+    try:
+        if response.status_code != 200:
+            raise PronoteError(f"PRONOTE refused the attachment download (HTTP {response.status_code}).")
+        content_type = (response.headers.get("Content-Type") or "application/octet-stream").split(";")[0].strip()
+        if content_type == "text/html":
+            raise PronoteError("PRONOTE sent a web page instead of the file: the session has probably expired.")
+        declared = response.headers.get("Content-Length")
+        if declared and declared.isdigit() and int(declared) > max_bytes:
+            raise AttachmentTooLarge(f"Attachment larger than {max_bytes} bytes.")
+        chunks: list[bytes] = []
+        size = 0
+        for chunk in response.iter_content(chunk_size=64 * 1024):
+            size += len(chunk)
+            if size > max_bytes:
+                raise AttachmentTooLarge(f"Attachment larger than {max_bytes} bytes.")
+            chunks.append(chunk)
+    finally:
+        response.close()
+    return AttachmentContent(name=attachment.name, content_type=content_type, data=b"".join(chunks))

@@ -2,6 +2,13 @@
 
 All notable changes to UpNote. Newest first.
 
+## [0.5.1]
+
+- **Added** `fetch_attachment(session, attachment, max_bytes=…)`: downloads a
+  homework file through `FichiersExternes` with the session cookies, streams
+  it with a size limit (`AttachmentTooLarge`), and raises `PronoteError` when
+  PRONOTE answers with an HTML page (expired session) or an HTTP error.
+
 ## [0.5.0]
 
 - **Added** homework (`get_homework(session, start, end)`, `PageCahierDeTexte`,
