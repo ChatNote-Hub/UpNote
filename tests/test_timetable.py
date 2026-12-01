@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 import requests
 
-from upnote import parsing, timetable
+from upnote import timetable
 from upnote.session import PronoteSession, Workspace
 from upnote.user import Resource, get_user
 

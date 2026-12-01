@@ -8,7 +8,7 @@ from __future__ import annotations
 import base64
 import os
 from dataclasses import dataclass
-from typing import Any, Optional
+from typing import Any
 from urllib.parse import urlparse
 
 import requests
@@ -29,7 +29,7 @@ class Instance:
     source: str
     workspaces: list[Workspace]
     version: list[int]
-    cas: Optional[CAS] = None
+    cas: CAS | None = None
 
     @staticmethod
     def clean_url(source: str) -> str:
@@ -45,7 +45,7 @@ class Instance:
         return root.lower()
 
     @classmethod
-    def create_from_url(cls, source: str) -> "Instance":
+    def create_from_url(cls, source: str) -> Instance:
         source = cls.clean_url(source)
         url = f"{source}InfoMobileApp.json?id={constants.INFO_MOBILE_ID}"
 
@@ -110,7 +110,7 @@ def _load_settings(session: PronoteSession) -> dict:
     no_hex = session._next_no_hex()  # built WITH the old iv
     payload = session._process_payload({"Signature": None, "data": {"Uuid": uuid, "identifiantNav": None}})
     body = {
-        "session": int(session.session_id),
+        "session": int(session.session_id),  # type: ignore[arg-type]
         "no": no_hex,
         "id": "FonctionParametres",
         "dataSec": payload,
@@ -199,7 +199,7 @@ def _split_page_url(url: str) -> tuple[str, str, str]:
     return root, page, f"{root}/{page}"
 
 
-def _workspace_type_from_page(page: str) -> Optional[int]:
+def _workspace_type_from_page(page: str) -> int | None:
     name = page.lower().removesuffix(".html").removeprefix("mobile.")
     space = constants.WORKSPACE_PAGES.get(name)
     return int(space) if space is not None else None
@@ -210,9 +210,9 @@ def login_ent(
     username: str = "",
     password: str = "",
     *,
-    ent: Optional[EntProvider] = None,
-    cookies: Optional[Any] = None,
-    workspace_type: Optional[int] = None,
+    ent: EntProvider | None = None,
+    cookies: Any | None = None,
+    workspace_type: int | None = None,
 ) -> PronoteSession:
     """
     Log in through an ENT (school portal / CAS single sign-on).

@@ -2,6 +2,15 @@
 
 All notable changes to UpNote. Newest first.
 
+## [Unreleased]
+
+- **Added** the CI workflow (`.github/workflows/tests.yml`) the README badge
+  pointed to: ruff, mypy and pytest on Python 3.10 to 3.13.
+- **Added** an explicit ruff rule set in `pyproject.toml` and a `.gitignore`.
+- **Fixed** the mypy errors in `session.py` and `client.py`; modernised type
+  annotations (`X | None`) and sorted imports across the code base.
+- **Removed** `examples/debugtmtbl.py`, a one-off debugging script.
+
 ## [0.3.0]
 
 - **Added** ENT / CAS login: `login_ent(url, username, password)` for

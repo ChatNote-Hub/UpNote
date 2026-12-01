@@ -127,7 +127,7 @@ def _handle_type(type_code: int, value: Any) -> Any:
     if type_code == 7:  # date
         try:
             return parse_date(value)
-        except Exception:
+        except Exception:  # noqa: BLE001
             return value
     if type_code in (21, 23, 24, 25, 27):  # nested typed object - just recurse
         return parse(value)

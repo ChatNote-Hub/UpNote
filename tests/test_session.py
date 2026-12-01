@@ -11,9 +11,9 @@ This does NOT replace testing against the real demo server - just a check
 of the internal logic, with zero external dependencies (pytest included).
 """
 import sys
+from contextlib import contextmanager
 from pathlib import Path
 from unittest.mock import MagicMock
-from contextlib import contextmanager
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
@@ -153,8 +153,8 @@ def test_request_payload_compression_uses_hex_detour():
     through _process_response (which follows a different format on the
     response side, see the next test).
     """
-    import zlib as _zlib
     import json as _json
+    import zlib as _zlib
 
     session = PronoteSession("https://demo.index-education.net/pronote", _fake_workspace())
     session.session_id = "12345"

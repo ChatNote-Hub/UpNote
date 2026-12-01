@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
-from typing import Any, Optional, Union
+from typing import Any
 
 from . import parsing
 from .constants import NOTSpace
@@ -43,7 +43,7 @@ class TimeSlot:
 
     start: datetime
     end: datetime
-    subject: Optional[str]
+    subject: str | None
     teachers: list[str]
     staff: list[str]
     rooms: list[str]
@@ -54,15 +54,15 @@ class TimeSlot:
 @dataclass
 class Lesson(TimeSlot):
     canceled: bool = False
-    status: Optional[str] = None
-    background_color: Optional[str] = None
+    status: str | None = None
+    background_color: str | None = None
     has_evaluation: bool = False
-    videoconferences: list[dict[str, Optional[str]]] = field(default_factory=list)
+    videoconferences: list[dict[str, str | None]] = field(default_factory=list)
 
 
 @dataclass
 class Detention(TimeSlot):
-    state: Optional[str] = None
+    state: str | None = None
 
 
 @dataclass
@@ -74,9 +74,9 @@ class TimetableDay:
 def build_payload(
     resource: Resource,
     *,
-    week_number: Union[int, str, None] = None,
-    start: Optional[datetime] = None,
-    end: Optional[datetime] = None,
+    week_number: int | str | None = None,
+    start: datetime | None = None,
+    end: datetime | None = None,
     with_absences: bool = False,
     with_class_council: bool = True,
     with_field_trips: bool = True,
@@ -182,9 +182,9 @@ def get_timetable(
     session: PronoteSession,
     resource: Resource,
     *,
-    week_number: Union[int, str, None] = None,
-    start: Optional[datetime] = None,
-    end: Optional[datetime] = None,
+    week_number: int | str | None = None,
+    start: datetime | None = None,
+    end: datetime | None = None,
     **options: bool,
 ) -> list[TimeSlot]:
     """

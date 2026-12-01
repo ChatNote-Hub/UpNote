@@ -13,7 +13,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
-from typing import Optional
 from urllib.parse import urljoin, urlparse
 
 import requests
@@ -38,9 +37,9 @@ class _FormParser(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.forms: list[_Form] = []
-        self._current: Optional[_Form] = None
+        self._current: _Form | None = None
 
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, Optional[str]]]) -> None:
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         a = {k.lower(): (v or "") for k, v in attrs}
         if tag == "form":
             self._current = _Form(action=a.get("action", ""), method=a.get("method", "get").lower())
@@ -55,7 +54,7 @@ class _FormParser(HTMLParser):
             self._current = None
 
 
-def _login_form(html: str) -> Optional[_Form]:
+def _login_form(html: str) -> _Form | None:
     """The first form that has a password field, or None."""
     parser = _FormParser()
     parser.feed(html)
@@ -137,7 +136,7 @@ def cas_login(
     raise EntLoginError("The CAS server rejected the login (wrong credentials, or an unsupported login step).")
 
 
-def cas_provider(cas_url: str, *, service: Optional[str] = None) -> EntProvider:
+def cas_provider(cas_url: str, *, service: str | None = None) -> EntProvider:
     """
     Build an `EntProvider` for a CAS server. `service` defaults to the
     PRONOTE root URL (`https://host/pronote/`), which is what existing ENT

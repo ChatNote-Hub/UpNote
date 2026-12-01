@@ -10,11 +10,11 @@ iv.
 """
 from __future__ import annotations
 
-import re
 import json as jsonlib
+import re
 import zlib
 from dataclasses import dataclass
-from typing import Any, Optional
+from typing import Any
 
 import requests
 
@@ -30,7 +30,7 @@ class Workspace:
 
 
 class PronoteError(Exception):
-    def __init__(self, message: str, code: Optional[int] = None):
+    def __init__(self, message: str, code: int | None = None):
         super().__init__(message)
         self.code = code
 
@@ -46,7 +46,7 @@ class PronoteSession:
         workspace: Workspace,
         *,
         mobile: bool = True,
-        cookies: Optional[Any] = None,
+        cookies: Any | None = None,
     ):
         self.source = source.rstrip("/")
         self.workspace = workspace
@@ -62,7 +62,7 @@ class PronoteSession:
 
         self.aes = crypto.AESSession()
 
-        self.session_id: Optional[str] = None
+        self.session_id: str | None = None
         # Raw key/value pairs from the page's Start({...}) onload call. ENT
         # logins need "e" and "f" from here.
         self.attributes: dict[str, str] = {}
@@ -85,8 +85,8 @@ class PronoteSession:
         workspace: Workspace,
         *,
         mobile: bool = True,
-        cookies: Optional[Any] = None,
-    ) -> "PronoteSession":
+        cookies: Any | None = None,
+    ) -> PronoteSession:
         """
         Open a session by fetching the workspace page.
 
@@ -193,13 +193,10 @@ class PronoteSession:
             out = text.encode()
 
         if self.use_encryption:
-            out = self.aes.encrypt(out).hex().upper()
-        else:
-            # compression only (no encryption) - still need to hex-encode
-            # the compressed binary bytes to keep this JSON-transportable
-            out = out.hex().upper()
-
-        return out
+            return self.aes.encrypt(out).hex().upper()
+        # compression only (no encryption) - still need to hex-encode
+        # the compressed binary bytes to keep this JSON-transportable
+        return out.hex().upper()
 
     def _process_response(self, raw: dict) -> dict:
         """
