@@ -86,6 +86,7 @@ class PronoteSession:
         *,
         mobile: bool = True,
         cookies: Any | None = None,
+        query: str | None = None,
     ) -> PronoteSession:
         """
         Open a session by fetching the workspace page.
@@ -98,7 +99,9 @@ class PronoteSession:
         session = cls(source, workspace, mobile=mobile, cookies=cookies)
 
         endpoint = f"{session.source.rstrip('/')}/{workspace.url.lstrip('/')}"
-        if mobile:
+        if query is not None:
+            endpoint += f"?{query}"
+        elif mobile:
             endpoint += f"?fd=1&bydlg={constants.BYPASS_ID}"
         response = session.http.get(endpoint)
         response.raise_for_status()

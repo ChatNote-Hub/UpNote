@@ -252,3 +252,19 @@ def solve_challenge_with_key(aes: AESSession, challenge_hex: str, temp_key: str)
 
     aes.reset_key()
     return encrypted_hex
+
+
+def decrypt_with_pin(hex_value: str, pin: str) -> str:
+    return aes_decrypt(bytes.fromhex(hex_value), md5(pin.encode())).decode()
+
+
+def encrypt_with_pin(value: str, pin: str) -> str:
+    return aes_encrypt(value.encode(), md5(pin.encode())).hex().upper()
+
+
+def generate_token_key(
+    username: str, token: str, seed: str, *, lower_username: bool = False, lower_token: bool = False
+) -> str:
+    username = username.lower() if lower_username else username
+    token = token.lower() if lower_token else token
+    return username + hashlib.sha256((seed + token).encode()).hexdigest().upper()

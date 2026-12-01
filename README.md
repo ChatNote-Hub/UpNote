@@ -21,6 +21,9 @@ and [`Blocksnote`](https://github.com/BlocksHub/Blocksnote)).
 | Instance discovery | list the workspaces (student, parent, teacher, ...) of an instance |
 | Login | username/password, including the PRONOTE >= 2026.2.5 challenge change |
 | ENT / CAS login | through a school portal: generic CAS form login, your own ENT helper, or browser cookies |
+| QR code login | the QR code PRONOTE generates for the mobile app, plus its 4-digit PIN: works with every ENT |
+| Token login | reconnect later with the token returned by a QR/token login, no password needed |
+| Geolocation | the PRONOTE instances around a latitude/longitude |
 | Timetable | lessons and detentions, by school week or date range, grouped by day |
 | Low-level access | `session.post(function, data)` for any other PRONOTE function |
 
@@ -77,6 +80,19 @@ session = login_ent("https://0000000a.index-education.net/pronote/eleve.html",
 Cookies are as sensitive as a password: never commit them. To support a specific
 ENT, write an `EntProvider` (one function, see [`docs/PROTOCOL.md`](docs/PROTOCOL.md)).
 
+Any ENT, including EduConnect, works through the QR code that PRONOTE generates
+for its mobile app (web PRONOTE, then the QR code icon, then choose a 4-digit PIN):
+
+```python
+from upnote import login_qrcode, login_token
+
+session, token = login_qrcode(qr_text, "1234", device_uuid)
+session, token = login_token(token.url, token.username, token.token, token.device_uuid)
+```
+
+Store `token` (and reuse the same `device_uuid`) to log in again later without
+a new QR code. Each login returns a fresh token.
+
 Anything not wrapped yet is one call away:
 
 ```python
@@ -114,6 +130,8 @@ UpNote/
 │   ├── session.py       PronoteSession: HTTP, request/response encoding
 │   ├── client.py        instance discovery, login, ENT login
 │   ├── ent/             ENT / CAS helpers (EntProvider contract, generic CAS form login)
+│   ├── mobile.py        QR code and token logins (mobile app protocol)
+│   ├── geolocation.py   instances near a position
 │   ├── user.py          the logged-in user and their resource
 │   └── timetable.py     PageEmploiDuTemps
 ├── tests/               offline tests, one file per module
@@ -137,7 +155,7 @@ pytest
 ```
 
 The test files also run directly, without pytest: `python3 tests/test_crypto.py`.
-All 58 tests are offline: HTTP is mocked.
+All tests are offline: HTTP is mocked.
 
 ## Known limitations
 

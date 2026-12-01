@@ -30,6 +30,7 @@ class Instance:
     workspaces: list[Workspace]
     version: list[int]
     cas: CAS | None = None
+    name: str = ""
 
     @staticmethod
     def clean_url(source: str) -> str:
@@ -45,11 +46,11 @@ class Instance:
         return root.lower()
 
     @classmethod
-    def create_from_url(cls, source: str) -> Instance:
+    def create_from_url(cls, source: str, timeout: float = 15.0) -> Instance:
         source = cls.clean_url(source)
         url = f"{source}InfoMobileApp.json?id={constants.INFO_MOBILE_ID}"
 
-        response = requests.get(url, headers={"User-Agent": constants.USER_AGENT})
+        response = requests.get(url, headers={"User-Agent": constants.USER_AGENT}, timeout=timeout)
         response.raise_for_status()
         data = response.json()
 
@@ -69,7 +70,13 @@ class Instance:
         if cas_info.get("actif"):
             cas = CAS(url=cas_info["casURL"], token=cas_info["jetonCAS"])
 
-        return cls(source=source, workspaces=workspaces, version=data.get("version", []), cas=cas)
+        return cls(
+            source=source,
+            workspaces=workspaces,
+            version=data.get("version", []),
+            cas=cas,
+            name=(data.get("nomEtab") or "").strip(),
+        )
 
     def workspace(self, type_: int) -> Workspace:
         for w in self.workspaces:
@@ -131,30 +138,33 @@ def _load_settings(session: PronoteSession) -> dict:
     return session._process_response(raw)
 
 
+def _identify(session: PronoteSession, username: str, **overrides: Any) -> dict:
+    payload = {
+        "demandeConnexionAppliMobile": False,
+        "demandeConnexionAppliMobileJeton": False,
+        "demandeConnexionAuto": False,
+        "enConnexionAppliMobile": False,
+        "enConnexionAuto": False,
+        "genreConnexion": 0,
+        "genreEspace": int(session.workspace.type),
+        "identifiant": username,
+        "informationsAppareil": None,
+        "loginTokenSAV": "",
+        "pourENT": False,
+        "uuidAppliMobile": "",
+    }
+    payload.update(overrides)
+    return session.post("Identification", payload)
+
+
 def _request_identification(
     session: PronoteSession, username: str, *, for_ent: bool = False
 ) -> tuple[str, str]:
-    data = session.post(
-        "Identification",
-        {
-            "demandeConnexionAppliMobile": False,
-            "demandeConnexionAppliMobileJeton": False,
-            "demandeConnexionAuto": False,
-            "enConnexionAppliMobile": False,
-            "enConnexionAuto": False,
-            "genreConnexion": 0,
-            "genreEspace": int(session.workspace.type),
-            "identifiant": username,
-            "informationsAppareil": None,
-            "loginTokenSAV": "",
-            "pourENT": for_ent,
-            "uuidAppliMobile": "",
-        },
-    )
+    data = _identify(session, username, pourENT=for_ent)
     return data["challenge"], data.get("alea", "") or ""
 
 
-def _authenticate(session: PronoteSession, challenge_hex: str, temp_key: str) -> None:
+def _authenticate(session: PronoteSession, challenge_hex: str, temp_key: str) -> dict:
     """
     Answer the challenge and install the final session key. `temp_key` is the
     key material derived from the credentials (`crypto.generate_temp_key` for
@@ -178,6 +188,7 @@ def _authenticate(session: PronoteSession, challenge_hex: str, temp_key: str) ->
 
     final_key_bytes = bytes(int(x) for x in decrypted.split(","))
     session.aes.set_key(final_key_bytes)
+    return data
 
 
 # --- ENT / CAS login -----------------------------------------------------------

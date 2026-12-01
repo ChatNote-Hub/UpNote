@@ -19,22 +19,37 @@ See the README for a quick start and docs/PROTOCOL.md for the protocol write-up.
 from .client import CAS, Instance, login, login_ent
 from .constants import NOTSpace
 from .ent import EntLoginError, EntProvider, cas_provider
+from .geolocation import GeoInstance, find_instances
+from .mobile import (
+    MobileToken,
+    QrCodeError,
+    QrCredentials,
+    decode_qrcode,
+    generate_qrcode,
+    login_qrcode,
+    login_token,
+    new_device_uuid,
+)
 from .session import PronoteError as UpNoteError
 from .session import PronoteSession, Workspace
 from .timetable import Detention, Lesson, TimeSlot, TimetableDay, get_timetable, group_by_day
 from .user import Resource, User, get_user
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 __all__ = [
     "CAS",
     "Detention",
     "EntLoginError",
     "EntProvider",
+    "GeoInstance",
     "Instance",
     "Lesson",
+    "MobileToken",
     "NOTSpace",
     "PronoteSession",
+    "QrCodeError",
+    "QrCredentials",
     "Resource",
     "TimeSlot",
     "TimetableDay",
@@ -43,9 +58,15 @@ __all__ = [
     "Workspace",
     "__version__",
     "cas_provider",
+    "decode_qrcode",
+    "find_instances",
+    "generate_qrcode",
     "get_timetable",
     "get_user",
     "group_by_day",
     "login",
     "login_ent",
+    "login_qrcode",
+    "login_token",
+    "new_device_uuid",
 ]

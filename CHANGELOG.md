@@ -2,7 +2,22 @@
 
 All notable changes to UpNote. Newest first.
 
-## [Unreleased]
+## [0.4.0]
+
+- **Added** QR code login (`login_qrcode(qr, pin, device_uuid)`): decrypts the
+  `login`/`jeton` fields of the PRONOTE mobile QR code with the 4-digit PIN
+  (AES-CBC, key = MD5(pin), zero IV), opens `mobile.<space>.html?fd=1&login=true`
+  with the `appliMobile=1` cookie and answers the challenge with the token.
+  Works with every ENT, since the QR code is generated after the ENT login.
+- **Added** token login (`login_token`): reconnects with the long-lived
+  `jetonConnexionAppliMobile` returned by every mobile login, without a QR code.
+  A login that asks for double authentication is replayed with that token.
+- **Added** `generate_qrcode(session, pin)` (`JetonAppliMobile`).
+- **Added** `find_instances(lat, lon)`: the PRONOTE instances near a position,
+  from Index Education's geolocation service, sorted by distance.
+- **Added** `Instance.name` (the `nomEtab` field of `InfoMobileApp.json`).
+- **Not verified live**: QR, token and geolocation are covered by offline
+  tests that derive keys independently of the code under test.
 
 - **Added** the CI workflow (`.github/workflows/tests.yml`) the README badge
   pointed to: ruff, mypy and pytest on Python 3.10 to 3.13.
