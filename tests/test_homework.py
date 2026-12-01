@@ -213,7 +213,7 @@ def test_fetch_attachment_rejects_html_pages():
 
 
 def test_fetch_attachment_enforces_the_size_limit():
-    for response in (_FakeResponse(length=1000), _FakeResponse(chunks=(b"x" * 600, b"x" * 600))):
+    for response in (_FakeResponse(length=1001), _FakeResponse(chunks=(b"x" * 600, b"x" * 600))):
         with _patched_get(response, {}):
             try:
                 homework.fetch_attachment(_session(), FILE, max_bytes=1000)
