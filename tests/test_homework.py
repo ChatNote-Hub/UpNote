@@ -244,3 +244,14 @@ if __name__ == "__main__":
         if name.startswith("test_") and callable(test):
             test()
             print(f"OK   {name}")
+
+
+def test_parent_homework_is_signed_with_the_child():
+    captured = {}
+    session = _session()
+    session.use_encryption = False
+    session.use_compression = False
+    child = homework.Resource(kind=4, id="child-1")
+    with _patched_post({"ListeTravauxAFaire": {"_T": 24, "V": []}}, captured):
+        assert homework.get_homework(session, date(2026, 12, 7), date(2026, 12, 13), member=child) == []
+    assert captured["calls"][0]["dataSec"]["Signature"] == {"onglet": 88, "membre": {"G": 4, "N": "child-1"}}

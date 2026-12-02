@@ -43,14 +43,15 @@ from .mobile import (
 from .session import PronoteError as UpNoteError
 from .session import PronoteSession, Workspace
 from .timetable import Detention, Lesson, TimeSlot, TimetableDay, get_timetable, group_by_day
-from .user import Resource, User, get_user
+from .user import Child, Resource, User, get_user
 
-__version__ = "0.5.1"
+__version__ = "0.6.0"
 
 __all__ = [
     "CAS",
     "AttachmentContent",
     "AttachmentTooLarge",
+    "Child",
     "Detention",
     "EntLoginError",
     "EntProvider",

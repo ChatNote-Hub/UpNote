@@ -11,6 +11,7 @@ from urllib.parse import quote
 
 from . import parsing
 from .session import PronoteError, PronoteSession
+from .user import Resource
 
 FETCH_FUNCTION = "PageCahierDeTexte"
 DONE_FUNCTION = "SaisieTAFFaitEleve"
@@ -141,14 +142,22 @@ def parse_homework(data: dict[str, Any], start: date, end: date) -> list[Homewor
     return sorted(selected, key=lambda hw: (hw.due_date, hw.subject or "", hw.id))
 
 
-def get_homework(session: PronoteSession, start: date, end: date) -> list[Homework]:
+def build_signature(member: Resource | None = None) -> dict[str, Any]:
+    """The tab number, plus the student when a parent reads a child's homework."""
+    signature: dict[str, Any] = {"onglet": TAB}
+    if member is not None:
+        signature["membre"] = {"G": member.kind, "N": member.id}
+    return signature
+
+
+def get_homework(session: PronoteSession, start: date, end: date, member: Resource | None = None) -> list[Homework]:
     if end < start:
         raise ValueError("end must not be before start")
     monday = first_monday(session)
     data = session.post(
         FETCH_FUNCTION,
         build_payload(week_number(monday, start), week_number(monday, end)),
-        signature={"onglet": TAB},
+        signature=build_signature(member),
     )
     return parse_homework(data, start, end)
 
