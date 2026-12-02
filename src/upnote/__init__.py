@@ -16,10 +16,12 @@ Public API:
 
 See the README for a quick start and docs/PROTOCOL.md for the protocol write-up.
 """
+
 from .client import CAS, Instance, login, login_ent
 from .constants import NOTSpace
 from .ent import EntLoginError, EntProvider, cas_provider
 from .geolocation import GeoInstance, find_instances
+from .grades import Grade, GradesOverview, GradeValue, Period, SubjectAverage, get_grades, get_periods
 from .homework import (
     AttachmentContent,
     AttachmentTooLarge,
@@ -45,7 +47,7 @@ from .session import PronoteSession, Workspace
 from .timetable import Detention, Lesson, TimeSlot, TimetableDay, get_timetable, group_by_day
 from .user import Child, Resource, User, get_user
 
-__version__ = "0.6.0"
+__version__ = "0.7.0"
 
 __all__ = [
     "CAS",
@@ -56,16 +58,21 @@ __all__ = [
     "EntLoginError",
     "EntProvider",
     "GeoInstance",
+    "Grade",
+    "GradeValue",
+    "GradesOverview",
     "Homework",
     "HomeworkAttachment",
     "Instance",
     "Lesson",
     "MobileToken",
     "NOTSpace",
+    "Period",
     "PronoteSession",
     "QrCodeError",
     "QrCredentials",
     "Resource",
+    "SubjectAverage",
     "TimeSlot",
     "TimetableDay",
     "UpNoteError",
@@ -78,7 +85,9 @@ __all__ = [
     "fetch_attachment",
     "find_instances",
     "generate_qrcode",
+    "get_grades",
     "get_homework",
+    "get_periods",
     "get_timetable",
     "get_user",
     "group_by_day",
