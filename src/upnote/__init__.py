@@ -32,6 +32,7 @@ from .homework import (
     get_homework,
     set_homework_done,
 )
+from .menus import Course, Dish, Meal, MenuDay, get_menus
 from .mobile import (
     MobileToken,
     QrCodeError,
@@ -42,21 +43,25 @@ from .mobile import (
     login_token,
     new_device_uuid,
 )
+from .presence import Event, Presence, Summary, get_presence
 from .session import PronoteError as UpNoteError
 from .session import PronoteSession, Workspace
 from .timetable import Detention, Lesson, TimeSlot, TimetableDay, get_timetable, group_by_day
 from .user import Child, Resource, User, get_user
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 
 __all__ = [
     "CAS",
     "AttachmentContent",
     "AttachmentTooLarge",
     "Child",
+    "Course",
     "Detention",
+    "Dish",
     "EntLoginError",
     "EntProvider",
+    "Event",
     "GeoInstance",
     "Grade",
     "GradeValue",
@@ -65,14 +70,18 @@ __all__ = [
     "HomeworkAttachment",
     "Instance",
     "Lesson",
+    "Meal",
+    "MenuDay",
     "MobileToken",
     "NOTSpace",
     "Period",
+    "Presence",
     "PronoteSession",
     "QrCodeError",
     "QrCredentials",
     "Resource",
     "SubjectAverage",
+    "Summary",
     "TimeSlot",
     "TimetableDay",
     "UpNoteError",
@@ -87,7 +96,9 @@ __all__ = [
     "generate_qrcode",
     "get_grades",
     "get_homework",
+    "get_menus",
     "get_periods",
+    "get_presence",
     "get_timetable",
     "get_user",
     "group_by_day",
